@@ -1,0 +1,9 @@
+{
+  "folders": [{"name": "EntradasYa · Frontend", "path": "client"}, {"name": "EntradasYa · Servicios", "path": "server"}, {"name": "EntradasYa · Proyecto", "path": "."}],
+  "settings": {"files.exclude": {"**/.venv": true, "**/__pycache__": true}, "search.exclude": {"**/.local": true, "**/.venv": true, "**/bin": true, "**/obj": true}},
+  "tasks": {"version": "2.0.0", "tasks": [
+    {"label": "EntradasYa: iniciar", "type": "shell", "command": "./iniciar.sh", "options": {"cwd": "${workspaceFolder:EntradasYa · Proyecto}"}, "problemMatcher": []},
+    {"label": "EntradasYa: detener", "type": "shell", "command": "./detener.sh", "options": {"cwd": "${workspaceFolder:EntradasYa · Proyecto}"}, "problemMatcher": []},
+    {"label": "EntradasYa: probar flujo", "type": "shell", "command": "python3 scripts/test-flow.py", "options": {"cwd": "${workspaceFolder:EntradasYa · Proyecto}"}, "problemMatcher": []}
+  ]}
+}
