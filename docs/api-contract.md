@@ -1,6 +1,6 @@
 # EntradasYa v1 — contrato local
 
-Frontend React+TS feature Clean Architecture; backend 7 carpetas independientes hexagonales. Sin nginx ni Docker por pedido del usuario. HTTP/JSON entre servicios, nunca consultas a BD ajena.
+Frontend React+TS organizado por funcionalidades y backend en 7 carpetas con arquitectura hexagonal. Los servicios se comunican por HTTP/JSON y cada uno accede solo a su propia base. El arranque en [Docker local](DOCKER-LOCAL.md) mantiene el mismo contrato y el proxy de Vite.
 
 ## Configuración común
 Puertos: auth8001, events8002, orders8003, payments8004, tickets8005, notifications8006, checkin8007. Web5173. Bind127.0.0.1.

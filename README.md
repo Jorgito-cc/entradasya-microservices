@@ -6,6 +6,10 @@ Repositorio: [Jorgito-cc/entradasya-microservices](https://github.com/Jorgito-cc
 
 ## Abrir y ejecutar
 
+En Windows con Docker Desktop, sigue la [guía Docker local](docs/DOCKER-LOCAL.md).
+Los ocho componentes se construyen con sus propios Dockerfile y comparten una red de Docker.
+Las seis bases se mantienen en PostgreSQL local.
+
 En esta computadora las dependencias y las seis bases ya están instaladas. Desde la raíz del proyecto:
 
 ```bash
@@ -66,7 +70,7 @@ flowchart LR
   Checkin -->|Valida QR| Tickets
 ```
 
-En esta etapa se usa el proxy de Vite, por pedido del usuario. Solo expone rutas públicas `/api/auth`, `/api/events`, `/api/orders`, `/api/tickets` y `/api/checkin`. Payments, notifications y todas las rutas `/internal` requieren una clave de servicio y no se publican a través del proxy. No se ha instalado Nginx ni Docker.
+La web usa el proxy de Vite, incluso en Docker local. Expone las rutas `/api/auth`, `/api/events`, `/api/orders`, `/api/tickets` y `/api/checkin`. Payments, notifications y todas las rutas `/internal` requieren una clave de servicio y quedan fuera del proxy.
 
 Seis bases PostgreSQL, seis usuarios exclusivos sin superusuario y credenciales distintas. Los JWT incluyen rol, emisor, audiencia y vencimiento, y cada API los valida localmente. `.env` y los PDF generados están excluidos de Git.
 
@@ -116,6 +120,6 @@ La entrada tiene un QR auténtico que se puede leer con la cámara o escribir ma
 
 ## Alcance local
 
-Se implementa la v1 con .NET 10 LTS en lugar de la sugerencia original .NET 8, según lo acordado. No hay pagos reales, correo externo, reembolsos, asientos numerados, funcionamiento offline ni infraestructura de contenedores. Cancelar un evento impide nuevas reservas; no crea un reembolso de compras previas.
+Se implementa la v1 con .NET 10 LTS en lugar de la sugerencia original .NET 8, según lo acordado. El pago es simulado y el correo se captura en Mailpit. No hay reembolsos, asientos numerados ni funcionamiento offline. Cancelar un evento impide nuevas reservas; no crea un reembolso de compras previas.
 
 La automatización reproducible de validación/arranque local está en `scripts/pipeline.py`. El código se versiona en GitHub; el despliegue automático requiere configurar un runner Ubuntu y un destino de despliegue, que todavía no están conectados. Ver [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).

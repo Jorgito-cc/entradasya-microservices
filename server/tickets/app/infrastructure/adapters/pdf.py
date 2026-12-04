@@ -1,5 +1,6 @@
 from io import BytesIO
 from pathlib import Path
+from time import sleep
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 import os
@@ -19,16 +20,45 @@ class PdfTicketDocument:
 
     def ensure(self,ticket: Ticket):
         target=self.directory/f'{ticket.id}.pdf'
-        if target.is_file() and target.stat().st_size>100:
+        if self._is_complete_pdf(target):
             return target
         temporary=self.directory/f'.{ticket.id}.{uuid4()}.tmp'
         try:
             self._render(ticket,temporary)
             os.chmod(temporary,0o640)
-            os.replace(temporary,target)
+            if not self._is_complete_pdf(target):
+                try:
+                    os.replace(temporary,target)
+                except PermissionError:
+                    # Otro emisor puede publicar mientras un lector mantiene el
+                    # destino abierto; Windows impide reemplazar ese archivo.
+                    if not self._is_complete_pdf(target):
+                        raise
         finally:
             temporary.unlink(missing_ok=True)
         return target
+
+    @staticmethod
+    def _is_complete_pdf(path):
+        for attempt in range(5):
+            try:
+                with path.open('rb') as existing:
+                    if existing.read(5)!=b'%PDF-':
+                        return False
+                    existing.seek(0,os.SEEK_END)
+                    size=existing.tell()
+                    if size<=100:
+                        return False
+                    existing.seek(-32,os.SEEK_END)
+                    return existing.read().rstrip().endswith(b'%%EOF')
+            except FileNotFoundError:
+                return False
+            except PermissionError:
+                # Windows puede negar la apertura mientras otro proceso termina
+                # un reemplazo. Un permiso denegado persistente sigue siendo error.
+                if attempt==4:
+                    raise
+                sleep(0.01)
 
     @staticmethod
     def _wrap(text,font,size,width):

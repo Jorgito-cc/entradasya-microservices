@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Real HTTP acceptance tests. Creates isolated test events, then cancels them.
 
-Requires `iniciar.sh`. Briefly restarts events, payments, tickets and notifications to
-verify recovery. Never stops PostgreSQL or Mailpit, and never deletes user data.
+Requires the stack to be running. Pass --docker for the local Docker stack.
+Briefly restarts events, payments, tickets and notifications to verify recovery.
+Never stops PostgreSQL or Mailpit, and never deletes user data.
 """
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -18,7 +21,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from local import definition, env_file
 
-URL = {name: definition(name)[2].removesuffix("/health") for name in ["auth", "events", "orders", "payments", "tickets", "notifications", "checkin"]}
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--docker", action="store_true", help="Use the containers from docker-local.ps1")
+args = parser.parse_args()
+services = ("auth", "events", "orders", "payments", "tickets", "notifications", "checkin")
+URL = (
+    {name: f"http://127.0.0.1:{8000 + index}" for index, name in enumerate(services, 1)}
+    if args.docker else
+    {name: definition(name)[2].removesuffix("/health") for name in services}
+)
 SERVICE_KEY = env_file(ROOT / "server/orders/.env")["SERVICE_KEY"]
 checks = []
 events = []
@@ -60,8 +71,28 @@ def expected(service, path, body=None, token=None, status=200, **kwargs):
 
 
 def process(action, name):
-    subprocess.run([sys.executable, str(ROOT / "scripts/local.py"), action, name], cwd=ROOT, check=True)
+    if args.docker:
+        container = f"entradasya-{name}"
+        label = subprocess.check_output(["docker", "inspect", "--type", "container", "--format",
+                                         '{{index .Config.Labels "dev.entradasya.local"}}', container], text=True).strip()
+        if label != "true":
+            raise RuntimeError(f"{container} no pertenece al entorno Docker local de EntradasYa.")
+        command = ["docker", action, container]
+    else:
+        command = [sys.executable, str(ROOT / "scripts/local.py"), action, name]
+    subprocess.run(command, cwd=ROOT, check=True)
     (stopped.add if action == "stop" else stopped.discard)(name)
+    if args.docker and action == "start":
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            try:
+                with urllib.request.urlopen(URL[name] + "/health", timeout=2) as response:
+                    if response.status == 200:
+                        return
+            except (OSError, urllib.error.URLError):
+                pass
+            time.sleep(0.3)
+        raise RuntimeError(f"{container} no recuperó su salud tras reiniciar.")
 
 
 def login(email, password):

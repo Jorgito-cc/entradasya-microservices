@@ -1,6 +1,6 @@
 # Ejecución y pipeline local Ubuntu
 
-La versión solicitada funciona en la computadora de Jorge sin Nginx ni contenedores. El proyecto incluye un pipeline ejecutable que valida los ocho componentes y reinicia únicamente sus propios procesos:
+Esta guía cubre el arranque nativo en Ubuntu. Para Windows con Docker Desktop, consulta [Docker local](DOCKER-LOCAL.md). El pipeline de Ubuntu valida los ocho componentes y reinicia únicamente sus propios procesos:
 
 ```bash
 python3 scripts/pipeline.py --acceptance
