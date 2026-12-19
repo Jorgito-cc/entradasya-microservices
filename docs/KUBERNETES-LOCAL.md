@@ -52,4 +52,4 @@ Al cambiar el código, vuelve a ejecutar `up` para reconstruir y cargar las imá
 
 `--skip-build` solo sirve cuando las imágenes `entradasya/*:k8s-local` ya están cargadas en el mismo clúster. No se debe subir `.local/` ni copiar sus secretos a otro equipo.
 
-Esta configuración usa un único nodo local y un réplica por componente; no demuestra alta disponibilidad. La grabación y la presentación del equipo mencionadas en clase son entregables académicos que deben realizar los integrantes.
+Esta configuración usa un único nodo local y una réplica por componente; no demuestra alta disponibilidad. La grabación y la presentación del equipo mencionadas en clase son entregables académicos que deben realizar los integrantes.

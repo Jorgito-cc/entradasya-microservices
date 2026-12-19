@@ -1,5 +1,7 @@
 # Estado y pasos de la práctica de Kubernetes
 
+Para el detalle de la clase, consulta [LO_QUE_EL_INGENIERO_PIDE.md](LO_QUE_EL_INGENIERO_PIDE.md). Para la lista completa de lo que tenemos y lo que falta, consulta [diegoestofalta.md](diegoestofalta.md).
+
 ## Qué está preparado en el repositorio
 
 - Cada microservicio (`auth`, `events`, `orders`, `payments`, `tickets`, `notifications` y `checkin`) tiene su propio `k8s/<nombre>.yaml` con `Deployment` y `Service`.
