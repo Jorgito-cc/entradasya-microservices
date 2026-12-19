@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  namespace: entradasya
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8003
+    targetPort: 8003
+  selector:
+    app: entradasya-orders
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  namespace: entradasya
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: entradasya-orders
+  template:
+    metadata:
+      labels:
+        app: entradasya-orders
+    spec:
+      containers:
+      - name: orders
+        image: entradasya/orders:k8s-local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8003
+        envFrom:
+        - secretRef:
+            name: orders-config
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8003
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8003
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 6
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 512Mi

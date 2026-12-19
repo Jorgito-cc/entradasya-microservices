@@ -10,6 +10,8 @@ En Windows con Docker Desktop, sigue la [guía Docker local](docs/DOCKER-LOCAL.m
 Los ocho componentes se construyen con sus propios Dockerfile y comparten una red de Docker.
 Las seis bases se mantienen en PostgreSQL local.
 
+Para la práctica de Kubernetes en un clúster local con kind, sigue la [guía Kubernetes local](docs/KUBERNETES-LOCAL.md) y el [estado y los pasos pendientes](docs/ESTADO-Y-PASOS-KUBERNETES.md). Ese entorno usa una base PostgreSQL propia dentro del clúster y publica únicamente la web en `127.0.0.1:5173`.
+
 En esta computadora las dependencias y las seis bases ya están instaladas. Desde la raíz del proyecto:
 
 ```bash

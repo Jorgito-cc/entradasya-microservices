@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: client
+  namespace: entradasya
+spec:
+  type: NodePort
+  ports:
+  - name: http
+    port: 5173
+    targetPort: 5173
+    nodePort: 30080
+  selector:
+    app: entradasya-client
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client
+  namespace: entradasya
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: entradasya-client
+  template:
+    metadata:
+      labels:
+        app: entradasya-client
+    spec:
+      containers:
+      - name: client
+        image: entradasya/client:k8s-local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5173
+        envFrom:
+        - secretRef:
+            name: client-config
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 5173
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 5173
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 6
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 512Mi

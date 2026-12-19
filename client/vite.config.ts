@@ -18,19 +18,21 @@ export default defineConfig(({ mode }) => {
           "_URL en .env. Consultá .env.example.",
       );
   }
+  const proxy = Object.fromEntries(
+    Object.entries(services).map(([service, target]) => [
+      "/api/" + service,
+      { target, changeOrigin: true },
+    ]),
+  );
   return {
     plugins: [react(), tailwindcss()],
     server: {
       host: env.DEV_HOST,
       port: Number(env.DEV_PORT),
       strictPort: true,
-      proxy: Object.fromEntries(
-        Object.entries(services).map(([service, target]) => [
-          "/api/" + service,
-          { target, changeOrigin: true },
-        ]),
-      ),
+      proxy,
     },
+    preview: { proxy },
     build: { chunkSizeWarningLimit: 700 },
   };
 });
